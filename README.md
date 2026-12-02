@@ -12,7 +12,10 @@ Personal Emacs configuration for the latest stable Emacs on macOS.
 - `lisp/`: own libraries, prefixed `jtk-`.
 - `etc/`: hand-kept files packages read (snippets, eshell aliases) and
   `elpaca-lock.eld`, which pins every package to a commit.
-- `var/`, `elpaca/`: generated, not versioned.
+- `var/`, `elpaca/`: generated, not versioned. `elpaca/` can be deleted
+  (the lock file restores it), `var/` not as a whole: it holds the
+  bookmarks (`bookmark-default.el`) and `custom.el`. Its caches, such as
+  `var/eln-cache/`, can go.
 - `scripts/check`: loads and byte-compiles the configuration in batch
   mode; CI runs it on every push.
 
@@ -167,8 +170,13 @@ terminal:
   `etc/eshell/visual-commands.eld` and needs no `v` from then on, on no
   it asks again next time. When the program ends, its buffer closes,
   output included; a command whose output is to be read afterwards
-  runs without `v`. Programs built into eshell, such as `ls`, never
-  open in a terminal by themselves.
+  runs without `v`. When it fails, though (any exit status but 0, C-c
+  aside), its last output and the status go into eshell above the
+  prompt. Programs built into eshell, such as `ls`, never open in a
+  terminal by themselves.
+- A program started in ghostel by itself (`ghostel-exec`) keeps its
+  buffer open when it fails. zsh closes its buffer either way: its exit
+  status is that of the last command typed.
 - The rest of eshell's output stays plain text, deliberately: through a
   terminal (`eat-eshell-mode`) 100,000 lines took 1.9 s instead of
   0.04 s, and only the last 131 KB were kept.
@@ -292,6 +300,8 @@ history.
   misspelled words are underlined, German and English at once; `M-$`
   offers corrections, `C-M-$` the languages, and the completion pop-up
   offers words of both dictionaries.
+- The completion pop-up opens by itself only while typing. `C-n` and
+  `C-p` go through it; the arrow keys close it and move the cursor.
 - In a search, a space separates terms that match in any order; two
   spaces stand for one space within a term (`hello  world`).
 - Replacing across the project: `C-S-s` searches it (with the region,
