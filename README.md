@@ -300,6 +300,8 @@ history.
   misspelled words are underlined, German and English at once; `M-$`
   offers corrections, `C-M-$` the languages, and the completion pop-up
   offers words of both dictionaries.
+- The completion pop-up opens by itself only while typing. `C-n` and
+  `C-p` go through it; the arrow keys close it and move the cursor.
 - In a search, a space separates terms that match in any order; two
   spaces stand for one space within a term (`hello  world`).
 - Replacing across the project: `C-S-s` searches it (with the region,
