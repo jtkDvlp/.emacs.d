@@ -25,6 +25,21 @@
   (text-mode-ispell-word-completion nil)
 
   :config
+  (defun jtk-completion-quit-and-move ()
+    "Close the pop-up and move as the key does without it."
+    (interactive)
+    (corfu-quit)
+    (let ((command (key-binding (this-command-keys-vector))))
+      (setq this-command command)
+      (call-interactively command)))
+
+  ;; NOTE: The arrows move the point and close the pop-up; C-n and C-p
+  ;; go through it.  The pop-up stays while the point is in the word
+  ;; typed, so after a ← the next ↓ went into the list, not to the next
+  ;; line.
+  (dolist (key '("<up>" "<down>" "<left>" "<right>"))
+    (keymap-set corfu-map key #'jtk-completion-quit-and-move))
+
   (global-corfu-mode)
   (corfu-popupinfo-mode)
   ;; NOTE: Candidates picked before come first; savehist keeps them
