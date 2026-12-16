@@ -14,6 +14,14 @@
   ;; NOTE: q brings back the windows as they were before the buffer
   ;; showed up, the full-frame status and logs included.
   (magit-bury-buffer-function #'magit-restore-window-configuration)
+  ;; NOTE: Diffs take the colours of their file's mode, from the file as
+  ;; it was and as it is.  Experimental in magit and done synchronously:
+  ;; 99 lines took 0.13 s instead of 0.04 s, 822 lines 0.39 s instead of
+  ;; 0.05 s, 4,532 lines 0.50 s instead of 0.07 s (0.3 to 0.4 s more the
+  ;; first time; Emacs 31.1, cloud, batch).  t would colour a hunk only
+  ;; once the cursor reaches it.
+  (magit-diff-fontify-hunk 'all)
+  (magit-diff-use-indicator-faces t)
 
   :bind
   (:prefix-map jtk-vc-map
@@ -64,7 +72,18 @@
     '("U" "Push branch / commit to Gerrit" jtk-vc-gerrit-push))
   (transient-append-suffix 'magit-push "e"
     '("A" "Push branch / commit to Gerrit on branch"
-      jtk-vc-gerrit-push-to-branch)))
+      jtk-vc-gerrit-push-to-branch))
+
+  ;; WATCHOUT: doom-one colours the text of added and removed lines
+  ;; green and red, in bold; their code would stay so where its mode
+  ;; gives no colour.  `magit-diff-specify-hunk-foreground' does not
+  ;; reach a theme's faces, hence taken away here, once magit's faces
+  ;; exist; the background and the indicators still tell the lines
+  ;; apart.  Loading a theme again brings the colours back.
+  (dolist (face '(magit-diff-added magit-diff-added-highlight
+                  magit-diff-removed magit-diff-removed-highlight))
+    (set-face-attribute face nil
+                        :foreground 'unspecified :weight 'unspecified)))
 
 ;; NOTE: Enabled once magit-blame is loaded rather than on
 ;; `magit-blame-mode-hook', as its README has it: the mode puts its own
