@@ -14,13 +14,13 @@
   ;; NOTE: q brings back the windows as they were before the buffer
   ;; showed up, the full-frame status and logs included.
   (magit-bury-buffer-function #'magit-restore-window-configuration)
-  ;; NOTE: Diffs take the colours of their file's mode, from the file as
-  ;; it was and as it is.  Experimental in magit and done synchronously:
-  ;; 99 lines took 0.13 s instead of 0.04 s, 822 lines 0.39 s instead of
-  ;; 0.05 s, 4,532 lines 0.50 s instead of 0.07 s (0.3 to 0.4 s more the
-  ;; first time; Emacs 31.1, cloud, batch).  t would colour a hunk only
-  ;; once the cursor reaches it.
-  (magit-diff-fontify-hunk 'all)
+  ;; NOTE: A hunk takes the colours of its file's mode once the cursor
+  ;; reaches it, from the file as it was and as it is; on a file's
+  ;; heading, all hunks of that file.  Experimental in magit and done
+  ;; synchronously.  Opening a diff of 23 files (53 hunks) took 0.11 s so
+  ;; against 0.72 s for all at once and 0.06 s without; reaching a hunk
+  ;; of another file 0.2 s (Emacs 31.1, cloud, batch).
+  (magit-diff-fontify-hunk t)
   (magit-diff-use-indicator-faces t)
 
   :bind
