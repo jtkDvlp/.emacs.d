@@ -8,6 +8,12 @@
 
 ;;; Code:
 
+(declare-function md-mode-show-source "md-mode")
+(declare-function md-mode-render "md-mode")
+(defvar ediff-buffer-A)
+(defvar ediff-buffer-B)
+(defvar ediff-buffer-C)
+
 (use-package
   textui
   :ensure (:host github :repo "yibie/textui"))
@@ -42,6 +48,38 @@ Meant as advice around `toggle-truncate-lines'."
   :bind
   (:map md-mode-map
         ("C-c M-k" . md-mode-toggle-markup)))
+
+;; NOTE: ediff compares the source.  It takes a buffer already open as
+;; it is, so a file in the rendered view was compared as rendered:
+;; tables as frames, links without their target.  The view comes back
+;; when ediff quits.
+(defvar-local jtk-markdown--rendered-before-ediff nil
+  "Non-nil if ediff switched this buffer from the rendered view.")
+
+(defun jtk-markdown-ediff-show-source ()
+  "Show the source of a rendered Markdown buffer that ediff compares.
+Meant for `ediff-prepare-buffer-hook'."
+  (when (bound-and-true-p md-render-view-mode)
+    (md-mode-show-source)
+    (setq jtk-markdown--rendered-before-ediff t)))
+
+(defun jtk-markdown-ediff-render-again ()
+  "Render again the buffers `jtk-markdown-ediff-show-source' switched.
+Meant for `ediff-quit-hook', run in ediff's control buffer."
+  (dolist (buffer (list ediff-buffer-A ediff-buffer-B ediff-buffer-C))
+    (when (and (buffer-live-p buffer)
+               (buffer-local-value 'jtk-markdown--rendered-before-ediff
+                                   buffer))
+      (with-current-buffer buffer
+        (setq jtk-markdown--rendered-before-ediff nil)
+        (md-mode-render)))))
+
+(add-hook 'ediff-prepare-buffer-hook #'jtk-markdown-ediff-show-source)
+;; WATCHOUT: Ahead of `ediff-cleanup-mess', which kills the control
+;; buffer and with it the names of the buffers.  ediff puts that first
+;; when it loads, hence added after: `add-hook' puts it first in turn.
+(with-eval-after-load 'ediff-init
+  (add-hook 'ediff-quit-hook #'jtk-markdown-ediff-render-again))
 
 (use-package
   markdown-mode
